@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS huap_solicitudes CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE huap_solicitudes;
+
+CREATE TABLE IF NOT EXISTS solicitudes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_completo VARCHAR(150) NOT NULL,
+    rut VARCHAR(20) NOT NULL,
+    correo VARCHAR(150) NOT NULL,
+    tipo_solicitud ENUM('ACCESO','SOPORTE','PERMISO') NOT NULL,
+    descripcion TEXT NOT NULL,
+    estado ENUM('PENDIENTE','APROBADA','RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

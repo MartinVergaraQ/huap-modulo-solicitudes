@@ -1,12 +1,15 @@
 <?php
-
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
-
+header('Access-Control-Allow-Origin: http://localhost:5173');
+header('Access-Control-Allow-Methods: GET, POST, PATCH, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -57,6 +60,7 @@ function validarTipoSolicitud(?string $tipo): bool
     return in_array($tipo, TIPOS_SOLICITUD_PERMITIDOS, true);
 }
 
+// Ajusta la ruta para el entorno local en XAMPP.
 function extraerPath(): string
 {
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -94,6 +98,27 @@ function crearSolicitud(PDO $pdo): void
         ]);
     }
 
+    if (mb_strlen($nombreCompleto) > 150) {
+        jsonResponse(422, [
+            'success' => false,
+            'message' => 'El nombre completo no puede superar los 150 caracteres'
+        ]);
+    }
+
+    if (mb_strlen($rut) > 20) {
+        jsonResponse(422, [
+            'success' => false,
+            'message' => 'El RUT no puede superar los 20 caracteres'
+        ]);
+    }
+
+    if (mb_strlen($correo) > 150) {
+        jsonResponse(422, [
+            'success' => false,
+            'message' => 'El correo no puede superar los 150 caracteres'
+        ]);
+    }
+
     if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         jsonResponse(422, [
             'success' => false,
@@ -108,6 +133,8 @@ function crearSolicitud(PDO $pdo): void
         ]);
     }
 
+    // Regla de negocio del enunciado:
+    // si la solicitud es de tipo PERMISO, la descripción debe tener al menos 20 caracteres.
     if ($tipoSolicitud === 'PERMISO' && mb_strlen($descripcion) < 20) {
         jsonResponse(422, [
             'success' => false,

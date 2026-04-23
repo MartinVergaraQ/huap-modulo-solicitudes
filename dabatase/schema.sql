@@ -1,4 +1,7 @@
-CREATE DATABASE IF NOT EXISTS huap_solicitudes CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS huap_solicitudes
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
 USE huap_solicitudes;
 
 CREATE TABLE IF NOT EXISTS solicitudes (
